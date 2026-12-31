@@ -1,0 +1,227 @@
+{
+  "source_dataset": "data/raw/cpcb-air-quality-2026.parquet",
+  "target": "PM2.5 (\u00b5g/m\u00b3)",
+  "sample_size": 46261,
+  "train_rows": 36751,
+  "test_rows": 9510,
+  "train_stations": 490,
+  "test_stations": 123,
+  "best_model": "XGBoost",
+  "feature_names": [
+    "PM10 (\u00b5g/m\u00b3)",
+    "NO (\u00b5g/m\u00b3)",
+    "NO2 (\u00b5g/m\u00b3)",
+    "NOx (ppb)",
+    "NH3 (\u00b5g/m\u00b3)",
+    "SO2 (\u00b5g/m\u00b3)",
+    "CO (mg/m\u00b3)",
+    "Ozone (\u00b5g/m\u00b3)",
+    "Benzene (\u00b5g/m\u00b3)",
+    "Toluene (\u00b5g/m\u00b3)",
+    "Xylene (\u00b5g/m\u00b3)",
+    "O Xylene (\u00b5g/m\u00b3)",
+    "Eth-Benzene (\u00b5g/m\u00b3)",
+    "MP-Xylene (\u00b5g/m\u00b3)",
+    "AT (\u00b0C)",
+    "RH (%)",
+    "WS (m/s)",
+    "WD (deg)",
+    "RF (mm)",
+    "TOT-RF (mm)",
+    "SR (W/mt2)",
+    "BP (mmHg)",
+    "VWS (m/s)",
+    "hour_sin",
+    "hour_cos",
+    "dayofweek",
+    "month"
+  ],
+  "input_schema": [
+    {
+      "name": "PM10 (\u00b5g/m\u00b3)",
+      "unit": "\u00b5g/m\u00b3",
+      "category": "Pollutants",
+      "default": 80.0,
+      "minimum": 0.0,
+      "maximum": null
+    },
+    {
+      "name": "NO (\u00b5g/m\u00b3)",
+      "unit": "\u00b5g/m\u00b3",
+      "category": "Pollutants",
+      "default": 5.0,
+      "minimum": 0.0,
+      "maximum": null
+    },
+    {
+      "name": "NO2 (\u00b5g/m\u00b3)",
+      "unit": "\u00b5g/m\u00b3",
+      "category": "Pollutants",
+      "default": 15.0,
+      "minimum": 0.0,
+      "maximum": null
+    },
+    {
+      "name": "NOx (ppb)",
+      "unit": "ppb",
+      "category": "Pollutants",
+      "default": 15.09,
+      "minimum": 0.0,
+      "maximum": null
+    },
+    {
+      "name": "NH3 (\u00b5g/m\u00b3)",
+      "unit": "\u00b5g/m\u00b3",
+      "category": "Pollutants",
+      "default": 17.5,
+      "minimum": 0.0,
+      "maximum": null
+    },
+    {
+      "name": "SO2 (\u00b5g/m\u00b3)",
+      "unit": "\u00b5g/m\u00b3",
+      "category": "Pollutants",
+      "default": 8.0,
+      "minimum": 0.0,
+      "maximum": null
+    },
+    {
+      "name": "CO (mg/m\u00b3)",
+      "unit": "mg/m\u00b3",
+      "category": "Pollutants",
+      "default": 0.45,
+      "minimum": 0.0,
+      "maximum": null
+    },
+    {
+      "name": "Ozone (\u00b5g/m\u00b3)",
+      "unit": "\u00b5g/m\u00b3",
+      "category": "Pollutants",
+      "default": 20.56,
+      "minimum": 0.0,
+      "maximum": null
+    },
+    {
+      "name": "Benzene (\u00b5g/m\u00b3)",
+      "unit": "\u00b5g/m\u00b3",
+      "category": "Pollutants",
+      "default": 0.7,
+      "minimum": 0.0,
+      "maximum": null
+    },
+    {
+      "name": "Toluene (\u00b5g/m\u00b3)",
+      "unit": "\u00b5g/m\u00b3",
+      "category": "Pollutants",
+      "default": 1.68,
+      "minimum": 0.0,
+      "maximum": null
+    },
+    {
+      "name": "Xylene (\u00b5g/m\u00b3)",
+      "unit": "\u00b5g/m\u00b3",
+      "category": "Pollutants",
+      "default": 0.35,
+      "minimum": 0.0,
+      "maximum": null
+    },
+    {
+      "name": "O Xylene (\u00b5g/m\u00b3)",
+      "unit": "\u00b5g/m\u00b3",
+      "category": "Pollutants",
+      "default": 0.25,
+      "minimum": 0.0,
+      "maximum": null
+    },
+    {
+      "name": "Eth-Benzene (\u00b5g/m\u00b3)",
+      "unit": "\u00b5g/m\u00b3",
+      "category": "Pollutants",
+      "default": 0.45,
+      "minimum": 0.0,
+      "maximum": null
+    },
+    {
+      "name": "MP-Xylene (\u00b5g/m\u00b3)",
+      "unit": "\u00b5g/m\u00b3",
+      "category": "Pollutants",
+      "default": 0.52,
+      "minimum": 0.0,
+      "maximum": null
+    },
+    {
+      "name": "AT (\u00b0C)",
+      "unit": "\u00b0C",
+      "category": "Weather and environment",
+      "default": 27.5,
+      "minimum": null,
+      "maximum": null
+    },
+    {
+      "name": "RH (%)",
+      "unit": "%",
+      "category": "Weather and environment",
+      "default": 65.0,
+      "minimum": 0.0,
+      "maximum": 100.0
+    },
+    {
+      "name": "WS (m/s)",
+      "unit": "m/s",
+      "category": "Weather and environment",
+      "default": 0.64,
+      "minimum": 0.0,
+      "maximum": null
+    },
+    {
+      "name": "WD (deg)",
+      "unit": "degrees",
+      "category": "Weather and environment",
+      "default": 181.0,
+      "minimum": 0.0,
+      "maximum": 360.0
+    },
+    {
+      "name": "RF (mm)",
+      "unit": "mm",
+      "category": "Pollutants",
+      "default": 0.0,
+      "minimum": 0.0,
+      "maximum": null
+    },
+    {
+      "name": "TOT-RF (mm)",
+      "unit": "mm",
+      "category": "Pollutants",
+      "default": 0.0,
+      "minimum": 0.0,
+      "maximum": null
+    },
+    {
+      "name": "SR (W/mt2)",
+      "unit": "W/m\u00b2",
+      "category": "Pollutants",
+      "default": 37.0,
+      "minimum": 0.0,
+      "maximum": null
+    },
+    {
+      "name": "BP (mmHg)",
+      "unit": "mmHg",
+      "category": "Pollutants",
+      "default": 752.995,
+      "minimum": 0.0,
+      "maximum": null
+    },
+    {
+      "name": "VWS (m/s)",
+      "unit": "m/s",
+      "category": "Pollutants",
+      "default": 0.0,
+      "minimum": 0.0,
+      "maximum": null
+    }
+  ],
+  "default_timestamp": "2026-12-16T23:45:00+00:00",
+  "trained_at": "2026-12-26T17:32:34.335648+00:00"
+}

@@ -1,75 +1,111 @@
-# CPCB Air Quality: Machine Learning
+# AirScope India
 
-The six machine-learning problems, their implementations, and the saved-results
-dashboard are in [ml_models.ipynb](ml_models.ipynb). The EDA is in
-[eda.ipynb](eda.ipynb).
+Streamlit and FastAPI platform for exploring CPCB 2026 air-quality observations
+and comparing PM2.5 regression predictions. The source Parquet remains on the
+backend; analytics use DuckDB and the frontend communicates with JSON HTTP
+requests.
 
-## Run the notebook
+## Verified dataset
 
-From the project root, install the machine-learning dependencies:
+The application reads only:
 
-```powershell
-python -m pip install -r requirements-ml.txt
+```text
+data/raw/cpcb-air-quality-2026.parquet
 ```
 
-Open `ml_models.ipynb` and run cells in order. All `RUN_*` switches default to
-`False`, so existing result files are displayed without retraining. Set a
-workflow's switch to `True` to regenerate its results in the corresponding
-output directory.
+Its 29-column schema includes `State`, `City`, `Station ID`, `Timestamp`,
+PM2.5/PM10 and other pollutant readings, and weather measurements. It contains
+no latitude/longitude columns, so the app does not fabricate a map.
 
-All six workflows use `data/combined_air_quality.parquet`. The pollutant
-columns, including `PM2.5 (µg/m³)`, match the Parquet schema.
+The combined dataset used by offline analysis is kept separately under
+`data/processed/`.
 
-## Problems and evaluation
+## Setup
 
-1. **PM2.5 concentration prediction:** median baseline, Linear Regression,
-   Extra Trees, and Histogram Gradient Boosting. Uses a random observation
-   holdout, 3-fold CV on a bounded training sample, residual diagnostics,
-   actual-versus-predicted plot, and permutation feature importance.
-   DuckDB sampling is random and not station-stratified; the sample may not
-   represent each station equally.
-2. **PM2.5 time-series forecasting:** 1-, 6-, and 24-hour horizons; compares a
-   persistence baseline, Linear Regression, Random Forest, and XGBoost.
-   Right-closed hourly bins are restored to a complete timeline. The split is
-   chronological by target time, training labels do not cross the cutoff, and
-   pipeline imputers fit on training rows only. Inputs use forecast-origin
-   measurements, past PM2.5 lags/rolling values, and known target-time
-   calendar features.
-3. **AQI category classification:** Logistic Regression, Random Forest, and
-   XGBoost evaluated with accuracy, macro precision/recall/F1, a classification
-   report, and confusion matrix. The dataset has no official AQI column, so the
-   notebook derives six categories from PM2.5 breakpoints. This is a PM2.5
-   category proxy, not an official CPCB AQI; PM2.5 is excluded from predictors
-   to prevent direct target leakage.
-4. **Pollution anomaly detection:** seeded sample and Isolation Forest over
-   PM2.5, PM10, NO2, SO2, and CO. Negative values are invalid for scoring;
-   positive extremes are retained. The 2% contamination setting is an explicit
-   assumption, not a verified anomaly rate. Station rates are sample-based and
-   only plotted for stations with at least 50 sampled readings.
-5. **City pollution clustering:** DuckDB city medians for PM2.5, PM10, NO2,
-   SO2, and CO; K-Means K is selected by silhouette score. Standardized
-   pollution scores rank cities only within this dataset; they are not AQI
-   values and do not establish pollution causes.
-6. **Cross-station generalization:** trains on some station IDs and evaluates
-   on entirely held-out IDs. Station identity is excluded from the features.
-   The outputs compare model performance overall and by city/station and list
-   the weakest station predictions.
+From the project root, activate the project virtual environment and install
+application dependencies:
 
-## Results folders
+```powershell
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements-app.txt
+```
 
-- `pollution_concentration_results/`: model metrics, cross-validation,
-  predictions, diagnostics, permutation importance, and report.
-- `forecasting_results/`: metrics, held-out forecasts, comparison plot,
-  actual-versus-predicted and residual diagnostics, and report.
-- `pollution_aqi_results/`: classification metrics, per-class report,
-  confusion matrix, and report.
-- `pollution_anomaly_results/`: flagged sample rows, station rates, cleaning
-  statistics, plots, and report.
-- `pollution_hotspot_results/`: city assignments, standardized features,
-  cluster summaries, silhouette scores, hotspot ranking, plots, and report.
-- `cross_station_results/`: held-out predictions, model/station/city metrics,
-  poorest-station plot, and report.
+Train and save the model pipelines once. The default uses a reproducible
+50,000-row sample from the 2026 Parquet and holds out entire stations for
+testing and grouped cross-validation:
 
-Anomaly flags are candidates for review, not confirmed bad measurements.
-Forecasts are station-specific unless the separate cross-station evaluation is
-used. Model associations and clustering are descriptive, not causal findings.
+```powershell
+python -m src.models.train_pm25_artifacts
+```
+
+The generated bundle and evaluation outputs are saved under `artifacts/`.
+The bundle includes each fitted model pipeline, its feature order/defaults,
+station-held-out predictions, comparison metrics, and feature importance.
+Models are loaded once at FastAPI startup; prediction requests do not train.
+
+## Run locally
+
+Start the backend in one terminal:
+
+```powershell
+python -m uvicorn backend.app.main:app --reload
+```
+
+Start the Streamlit frontend in a second terminal:
+
+```powershell
+python -m streamlit run frontend/app.py
+```
+
+Open the Streamlit URL printed by the command (normally
+`http://localhost:8501`). FastAPI interactive documentation is at
+`http://127.0.0.1:8000/docs`.
+
+Optional environment settings:
+
+```powershell
+$env:AIR_QUALITY_DATA = "T:\AirQualityProject\data\raw\cpcb-air-quality-2026.parquet"
+$env:AIR_QUALITY_MODEL_ARTIFACT = "T:\AirQualityProject\artifacts\pm25_models.joblib"
+$env:AIR_QUALITY_API_URL = "http://127.0.0.1:8000"
+```
+
+## Application pages
+
+- **Dashboard:** observation/station/city totals, PM2.5 summary cards, pollutant
+  trends, state/city comparisons, and state/city/date filters.
+- **Exploratory analysis:** measurement distributions and percentiles,
+  missingness, correlation with PM2.5, IQR-based outlier review counts, and
+  city/time views. Outliers are surfaced for review, not deleted.
+- **PM2.5 prediction:** enter measurement values and timestamp; compare Linear
+  Regression, Decision Tree, and XGBoost outputs from the same saved pipelines.
+- **Model comparison:** station-held-out test and grouped CV metrics, training
+  versus test performance, actual-vs-predicted and residual plots, and
+  permutation feature importance.
+
+These are same-time PM2.5 estimates from available sensor inputs, not future
+forecasts. The app excludes PM2.5 itself and AQI-named fields from the model
+inputs. State, city, and station identity are not predictor inputs; station
+groups are held out during evaluation.
+
+## API routes
+
+- `GET /api/health`
+- `GET /api/dashboard/summary`
+- `GET /api/analytics/trends`
+- `GET /api/analytics/cities`
+- `GET /api/analytics/pollutants`
+- `POST /api/predict`
+- `GET /api/models/compare`
+
+Analytics routes accept optional state, city, and date filters where
+applicable. Prediction input fields are generated from the trained artifact and
+validated against its exact model feature schema.
+
+## Tests
+
+Install the optional API test-client dependency and run the endpoint tests:
+
+```powershell
+python -m pip install -r requirements-test.txt
+python -m unittest discover -s tests -v
+```
